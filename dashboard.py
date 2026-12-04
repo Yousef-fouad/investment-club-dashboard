@@ -2,7 +2,7 @@
 import marimo
 
 __generated_with = "0.24.2"
-app = marimo.App(width="full")
+app = marimo.App(width="full", app_title="Investment Club Research Dashboard", css_file="dashboard.css")
 
 # CELL 1: Import libraries
 @app.cell
@@ -12,18 +12,46 @@ def _():
     import altair as alt
     import polars as pl
     from pathlib import Path
+    from html import escape
 
     dashboard_palette = {
-        "Revenue": "#2563eb",
-        "Net Income": "#0f766e",
-        "Net Profit Margin": "#7c3aed",
-        "selected": "#16a34a",
+        "Revenue": "#60a5fa",
+        "Net Income": "#2dd4bf",
+        "Net Profit Margin": "#c4b5fd",
+        "selected": "#4ade80",
         "peer": "#64748b",
-        "text": "#334155",
-        "grid": "#e2e8f0",
+        "text": "#cbd5e1",
+        "grid": "#29374e",
     }
 
-    return mo, duckdb, alt, pl, Path, dashboard_palette
+    def section_heading(anchor, title, description):
+        return mo.Html(
+            f'<header class="ic-section" id="{escape(anchor)}">'
+            f'<h2>{escape(title)}</h2><p>{escape(description)}</p></header>'
+        )
+
+    def financial_card(label, value, tone, icon, detail):
+        return mo.Html(
+            f'<article class="ic-card ic-{escape(tone)}">'
+            f'<div class="ic-card-top"><span>{escape(label)}</span>'
+            f'<span class="ic-icon" aria-hidden="true">{escape(icon)}</span></div>'
+            f'<div class="ic-value">{escape(value)}</div>'
+            f'<div class="ic-card-detail">{escape(detail)}</div></article>'
+        )
+
+    def table_cell_style(row_id, column, value):
+        # Marimo applies these styles inside its table's shadow DOM.
+        background = "#142137cc" if int(row_id) % 2 == 0 else "#101c30cc"
+        style = {"backgroundColor": background, "color": "#e2e8f0"}
+        if isinstance(value, (int, float)):
+            style["textAlign"] = "right"
+            style["fontVariantNumeric"] = "tabular-nums"
+        if column == "Status":
+            style["color"] = "#4ade80" if value == "PASS" else "#fca5a5"
+            style["fontWeight"] = "700"
+        return style
+
+    return mo, duckdb, alt, pl, Path, dashboard_palette, section_heading, financial_card, table_cell_style
 
 
 # Responsive layout and loading states
@@ -83,16 +111,26 @@ def _(mo, Path, duckdb):
 # CELL 3: Dashboard heading
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md("""
-    # Investment Club Research Dashboard
-
-    **Financial intelligence for student investors**
-
-    Explore the financial performance of leading
-    publicly traded companies using real annual
-    financial data from SEC filings.
-
-    ---
+    mo.Html("""
+    <header class="ic-header" id="overview">
+      <div class="ic-eyebrow">Investment club · Research terminal</div>
+      <h1>Investment Club Research Dashboard</h1>
+      <p>Financial intelligence for student investors. Explore annual company
+      performance, compare fundamentals and trace every answer to SEC data.</p>
+      <div class="ic-badges">
+        <span class="ic-badge ic-badge-live">● SEC EDGAR data</span>
+        <span class="ic-badge">5 companies</span>
+        <span class="ic-badge">FY 2020–2025 · Historical</span>
+      </div>
+    </header>
+    <nav class="ic-nav" aria-label="Research sections">
+      <a href="#financial-overview">Overview</a>
+      <a href="#historical-performance">Performance</a>
+      <a href="#financial-statements">Statements</a>
+      <a href="#ai-research">AI research</a>
+      <a href="#verification">Verification</a>
+      <a href="#benchmarking">Benchmarking</a>
+    </nav>
     """)
     return
 
@@ -158,7 +196,7 @@ def _(mo, company_options):
 
 # Filter layout and current selection context
 @app.cell(hide_code=True)
-def _(mo, company_filter, year_filter, metric_filter, company_options):
+def _(mo, company_filter, year_filter, metric_filter, company_options, section_heading):
     _company_label = ""
     for _label, _asset_id in company_options.items():
         if _asset_id == company_filter.value:
@@ -169,7 +207,7 @@ def _(mo, company_filter, year_filter, metric_filter, company_options):
     )
 
     mo.vstack([
-        mo.md("## Research filters"),
+        section_heading("research-filters", "Research filters", "Set the scope of your financial analysis."),
         mo.hstack([
             company_filter,
             mo.vstack([
@@ -181,8 +219,7 @@ def _(mo, company_filter, year_filter, metric_filter, company_options):
             ]),
             metric_filter,
         ], widths=[1, 1.5, 1]).style({"--research-filters": "1"}),
-        mo.md("---"),
-    ])
+    ]).style({"--research-panel": "1"})
 
     return selection_context,
 
@@ -233,7 +270,7 @@ def _(
 
 # CELL 7: Financial overview
 @app.cell(hide_code=True)
-def _(mo, financial_data):
+def _(mo, financial_data, section_heading):
     mo.stop(
         financial_data.is_empty(),
         mo.md("No financial records found."),
@@ -247,44 +284,35 @@ def _(mo, financial_data):
     company_ticker = latest["ticker"]
     latest_year = latest["fiscal_year"]
 
-    mo.md(f"""
-    ## {company_name} ({company_ticker})
-
-    **Sector:** {latest["sector"]}
-
-    Financial overview for fiscal year
-    **{latest_year}** — latest year in your selection.
-    """)
+    section_heading(
+        "financial-overview", f"{company_name} ({company_ticker})",
+        f"{latest['sector']} · Financial overview · FY {latest_year} · Latest year in your selection",
+    )
 
     return latest, company_name, company_ticker, latest_year
 
 
 # CELL 8: Key performance indicators
 @app.cell(hide_code=True)
-def _(mo, latest, dashboard_palette):
-    revenue_card = mo.stat(
-        label="Annual Revenue",
-        value=f"${latest['revenue'] / 1e9:,.2f}B",
-        bordered=True,
-    ).style({"border-top": f"4px solid {dashboard_palette['Revenue']}"})
-
-    income_card = mo.stat(
-        label="Net Income",
-        value=f"${latest['net_income'] / 1e9:,.2f}B",
-        bordered=True,
-    ).style({"border-top": f"4px solid {dashboard_palette['Net Income']}"})
-
-    margin_card = mo.stat(
-        label="Net Profit Margin",
-        value=f"{latest['net_profit_margin']:.2f}%",
-        bordered=True,
-    ).style({"border-top": f"4px solid {dashboard_palette['Net Profit Margin']}"})
+def _(mo, latest, financial_card):
+    revenue_card = financial_card(
+        "Annual Revenue", f"${latest['revenue'] / 1e9:,.2f}B", "revenue", "$",
+        f"FY {latest['fiscal_year']} · USD billions",
+    )
+    income_card = financial_card(
+        "Net Income", f"${latest['net_income'] / 1e9:,.2f}B", "income", "↗",
+        f"FY {latest['fiscal_year']} · USD billions",
+    )
+    margin_card = financial_card(
+        "Net Profit Margin", f"{latest['net_profit_margin']:.2f}%", "margin", "%",
+        "Net income / revenue × 100",
+    )
 
     mo.hstack([
         revenue_card,
         income_card,
         margin_card,
-    ], widths="equal")
+    ], widths="equal").style({"--kpi-grid": "1"})
 
     return
 
@@ -298,6 +326,7 @@ def _(
     metric_filter,
     company_name,
     dashboard_palette,
+    section_heading,
 ):
     metric_settings = {
         "Revenue": ("revenue", "USD billions", 1e9),
@@ -363,7 +392,7 @@ def _(
             strokeWidth=3,
         ) + chart_base.mark_circle(
             color=dashboard_palette[metric_filter.value],
-            stroke="white",
+            stroke="#111e32",
             strokeWidth=2,
         ).encode(
             size=alt.condition(_history_hover, alt.value(180), alt.value(70)),
@@ -381,23 +410,28 @@ def _(
             labelColor=dashboard_palette["text"],
             titleColor=dashboard_palette["text"],
             gridColor=dashboard_palette["grid"],
+            gridOpacity=0.45,
+            domainColor="#415570",
+            tickColor="#415570",
         )
         .configure_view(stroke=None)
+        .configure(background="#111e32")
+        .configure_title(color="#e2e8f0", anchor="start", fontSize=15, offset=20)
     )
 
     mo.vstack([
-        mo.md("## Historical performance"),
+        section_heading("historical-performance", "Historical performance", "Annual fundamentals · Hover a point to inspect the underlying value."),
         mo.ui.altair_chart(
             chart, chart_selection=False, legend_selection=False,
         ),
-    ])
+    ]).style({"--chart-panel": "1"})
 
     return
 
 
 # CELL 10: Financial data table
 @app.cell(hide_code=True)
-def _(mo, pl, financial_data, selection_context):
+def _(mo, pl, financial_data, selection_context, section_heading, table_cell_style):
     display_table = financial_data.select([
         pl.col("fiscal_year").alias("Fiscal Year"),
         (
@@ -412,8 +446,13 @@ def _(mo, pl, financial_data, selection_context):
     ])
 
     mo.vstack([
-        mo.md("## Annual financial statements"),
-        mo.ui.table(display_table, label=selection_context).style(
+        section_heading("financial-statements", "Annual financial statements", "Inspect, sort, search or export the selected annual records."),
+        mo.ui.table(
+            display_table, label=selection_context,
+            format_mapping={"Fiscal Year": "{:.0f}"},
+            style_cell=table_cell_style,
+            show_data_types=False,
+        ).style(
             {"min-width": "0", "max-width": "100%", "overflow-x": "auto"}
         ),
     ])
@@ -474,7 +513,7 @@ def _():
 
 # CELL 13: AI research interface
 @app.cell(hide_code=True)
-def _(mo):
+def _(mo, section_heading):
     ai_question = mo.ui.text_area(
         placeholder="What was Apple's revenue in 2025?",
         label="Your financial question",
@@ -486,14 +525,15 @@ def _(mo):
     )
 
     mo.vstack([
+        section_heading("ai-research", "AI Research Assistant", "Ask a financial question. Get an answer grounded in your SEC database."),
+        mo.Html("""
+        <div class="ic-examples" aria-label="Suggested research questions">
+          <div class="ic-example"><span>Revenue</span>What was Apple's revenue in 2025?</div>
+          <div class="ic-example"><span>Profitability</span>What was NVIDIA's profit margin in 2025?</div>
+          <div class="ic-example"><span>Historical trend</span>Show Amazon's revenue from 2020 to 2025.</div>
+        </div>
+        """),
         mo.md("""
-        ---
-
-        ## AI Research Assistant
-
-        Explore company financial statements
-        by asking questions in natural language.
-
         **Supported companies:** Apple, Microsoft,
         Alphabet, Amazon and NVIDIA.
 
@@ -507,7 +547,7 @@ def _(mo):
         confidential information.
         """),
         ai_question,
-    ])
+    ]).style({"--ai-panel": "1"})
 
     return ai_question,
 
@@ -521,9 +561,10 @@ def _(mo, ai_question, interpret_question):
     ai_error = None
 
     try:
-        ai_parameters = interpret_question(
-            ai_question.value
-        )
+        with mo.status.spinner(title="Interpreting your question and checking supported scope…"):
+            ai_parameters = interpret_question(
+                ai_question.value
+            )
 
     except (ValueError, RuntimeError) as error:
         ai_error = str(error)
@@ -536,10 +577,10 @@ def _(mo, ai_question, interpret_question):
 def _(mo, ai_parameters, ai_error, query_database):
     mo.stop(
         ai_error is not None,
-        mo.callout(
-            ai_error or "",
-            kind="warn",
-        ),
+        mo.md(ai_error or "").style({
+            "background": "#362c19", "color": "#fde68a", "border": "1px solid #896632",
+            "border-radius": "10px", "padding": "16px",
+        }),
     )
 
     mo.stop(ai_parameters is None)
@@ -607,10 +648,10 @@ def _(
 
     mo.vstack([
         mo.md(f"### Research result: {ai_metric_label}"),
-        mo.callout(
-            mo.md("\n\n".join(ai_answer_lines)),
-            kind="success",
-        ),
+        mo.md("\n\n".join(ai_answer_lines)).style({
+            "background": "#102f29", "color": "#a7f3d0", "border": "1px solid #286e50",
+            "border-radius": "10px", "padding": "18px", "font-size": "1.1rem",
+        }),
         mo.md(
             f"**Interpreted company:** "
             f"{ai_parameters['ticker']}\n\n"
@@ -630,14 +671,14 @@ def _(
         the SEC financial database through
         parameterised SQL queries.
         """),
-    ])
+    ]).style({"--ai-panel": "1"})
 
     return
 
 
 # CELL 17: Independent Python and SQL verification
 @app.cell
-def _(mo, Path, financial_data, company_filter, year_filter, selection_context):
+def _(mo, Path, financial_data, company_filter, year_filter, selection_context, section_heading, table_cell_style):
     import csv
     import math
 
@@ -722,10 +763,8 @@ def _(mo, Path, financial_data, company_filter, year_filter, selection_context):
     )
 
     mo.vstack([
+        section_heading("verification", "Financial Data Verification", "Independent Python recalculation compared with SQL · Updates with your filters."),
         mo.md("""
-        ---
-
-        ## Financial Data Verification
 
         Net profit margins are independently
         recalculated in Python directly from
@@ -737,21 +776,21 @@ def _(mo, Path, financial_data, company_filter, year_filter, selection_context):
         change.
         """),
 
-        mo.callout(
+        mo.md(
             (
                 "PASS: All selected annual margins "
                 "agree between Python and SQL."
                 if verification_passed
                 else "FAIL: A discrepancy was detected."
             ),
-            kind=(
-                "success"
-                if verification_passed
-                else "danger"
-            ),
-        ),
+        ).style({
+            "background": "#102f29" if verification_passed else "#3b1d29",
+            "color": "#a7f3d0" if verification_passed else "#fecaca",
+            "border": "1px solid " + ("#286e50" if verification_passed else "#9d4150"),
+            "border-radius": "10px", "padding": "18px", "font-weight": "700",
+        }),
 
-        mo.ui.table(verification_results, label=selection_context).style(
+        mo.ui.table(verification_results, label=selection_context, style_cell=table_cell_style).style(
             {"min-width": "0", "max-width": "100%", "overflow-x": "auto"}
         ),
     ])
@@ -769,6 +808,9 @@ def _(
     metric_filter,
     dashboard_palette,
     selection_context,
+    section_heading,
+    financial_card,
+    table_cell_style,
 ):
     _comparison_year = year_filter.value[1]
 
@@ -911,8 +953,13 @@ def _(
             labelColor=dashboard_palette["text"],
             titleColor=dashboard_palette["text"],
             gridColor=dashboard_palette["grid"],
+            gridOpacity=0.45,
+            domainColor="#415570",
+            tickColor="#415570",
         )
         .configure_view(stroke=None)
+        .configure(background="#111e32")
+        .configure_title(color="#e2e8f0", anchor="start", fontSize=15, offset=20)
     )
 
     _ranking_table = [
@@ -928,10 +975,8 @@ def _(
     ]
 
     mo.vstack([
+        section_heading("benchmarking", "Cross-Company Financial Comparison", "Rank the five supported companies against an unweighted benchmark."),
         mo.md(f"""
-        ---
-
-        ## Cross-Company Financial Comparison
 
         Compare the five supported companies using
         **{metric_filter.value}** for fiscal year
@@ -943,39 +988,32 @@ def _(
         """),
 
         mo.hstack([
-            mo.stat(
-                label="Selected Company",
-                value=_selected["Company"],
-                bordered=True,
+            financial_card(
+                "Selected Company", _selected["Company"], "success", "◎", _selected["Ticker"],
             ),
-            mo.stat(
-                label="Company Ranking",
-                value=f"{_selected_rank} of {len(_rows)}",
-                bordered=True,
+            financial_card(
+                "Company Ranking", f"{_selected_rank} of {len(_rows)}", "neutral", "#", "Highest to lowest",
             ),
-            mo.stat(
-                label="Selected Company Value",
-                value=_format(_selected["Value"]),
-                bordered=True,
+            financial_card(
+                "Selected Company Value", _format(_selected["Value"]), "revenue" if metric_filter.value == "Revenue" else "income" if metric_filter.value == "Net Income" else "margin", "◈", metric_filter.value,
             ),
-            mo.stat(
-                label="Five-Company Average",
-                value=_format(_average),
-                bordered=True,
+            financial_card(
+                "Five-Company Average", _format(_average), "neutral", "≈", f"FY {_comparison_year} · Unweighted",
             ),
-        ], widths="equal"),
+        ], widths="equal").style({"--benchmark-grid": "1"}),
 
         mo.ui.altair_chart(
             _chart,
             chart_selection=False,
             legend_selection=False,
-        ),
+        ).style({"--chart-panel": "1"}),
 
         mo.md("### Financial Rankings"),
 
         mo.ui.table(
             _ranking_table,
             label=f"{selection_context} | Benchmark FY {_comparison_year}",
+            style_cell=table_cell_style,
         ).style({"min-width": "0", "max-width": "100%", "overflow-x": "auto"}),
 
         mo.md("""
