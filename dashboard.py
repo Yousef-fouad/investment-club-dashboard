@@ -539,5 +539,126 @@ def _(
     return
 
 
+# CELL 17: Independent Python and SQL verification
+@app.cell
+def _(mo, Path, financial_data, company_filter, year_filter):
+    import csv
+    import math
+
+    _csv_path = (
+        Path(mo.notebook_dir())
+        / "db"
+        / "data"
+        / "company_financials.csv"
+    )
+
+    _python_margins = {}
+
+    with _csv_path.open(
+        encoding="utf-8", newline=""
+    ) as _file:
+
+        for _row in csv.DictReader(_file):
+            _asset_id = int(_row["asset_id"])
+            _year = int(_row["fiscal_year"])
+
+            if (
+                _asset_id == company_filter.value
+                and year_filter.value[0]
+                <= _year
+                <= year_filter.value[1]
+            ):
+                _revenue = int(_row["revenue"])
+                _income = int(_row["net_income"])
+
+                _python_margins[_year] = (
+                    _income / _revenue * 100
+                )
+
+    _sql_margins = {
+        _row["fiscal_year"]: _row["net_profit_margin"]
+        for _row in financial_data.to_dicts()
+    }
+
+    verification_results = []
+
+    for _year in sorted(
+        _python_margins.keys() | _sql_margins.keys()
+    ):
+        _python_value = _python_margins.get(_year)
+        _sql_value = _sql_margins.get(_year)
+
+        _matches = (
+            _python_value is not None
+            and _sql_value is not None
+            and math.isclose(
+                _python_value,
+                _sql_value,
+                rel_tol=0,
+                abs_tol=0.000001,
+            )
+        )
+
+        verification_results.append({
+            "Fiscal Year": str(_year),
+            "Python Margin (%)": (
+                round(_python_value, 6)
+                if _python_value is not None
+                else None
+            ),
+            "SQL Margin (%)": (
+                round(_sql_value, 6)
+                if _sql_value is not None
+                else None
+            ),
+            "Status": "PASS" if _matches else "FAIL",
+        })
+
+    verification_passed = (
+        len(verification_results) > 0
+        and len(verification_results)
+        == year_filter.value[1] - year_filter.value[0] + 1
+        and financial_data.height == len(verification_results)
+        and all(
+            _row["Status"] == "PASS"
+            for _row in verification_results
+        )
+    )
+
+    mo.vstack([
+        mo.md("""
+        ---
+
+        ## Financial Data Verification
+
+        Net profit margins are independently
+        recalculated in Python directly from
+        the SEC CSV file and compared with
+        the SQL query results.
+
+        The check updates automatically when
+        the selected company or fiscal years
+        change.
+        """),
+
+        mo.callout(
+            (
+                "PASS: All selected annual margins "
+                "agree between Python and SQL."
+                if verification_passed
+                else "FAIL: A discrepancy was detected."
+            ),
+            kind=(
+                "success"
+                if verification_passed
+                else "danger"
+            ),
+        ),
+
+        mo.ui.table(verification_results),
+    ])
+
+    return verification_results, verification_passed
+
 if __name__ == "__main__":
     app.run()
