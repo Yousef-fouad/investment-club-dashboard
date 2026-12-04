@@ -1,8 +1,8 @@
 
 import marimo
 
+__generated_with = "0.24.2"
 app = marimo.App(width="full")
-
 
 # CELL 1: Import libraries
 @app.cell
@@ -354,7 +354,187 @@ def _(mo, latest):
 
     This dashboard is intended for educational
     financial research, not investment advice.
+
+    The original investment club members, portfolios,
+    trades and closing prices are generated demonstration
+    data, not actual member records or market observations.
+    Only the company financial statements use SEC data.
     """)
+
+    return
+
+
+# CELL 12: AI assistant imports
+@app.cell
+def _():
+    from ai_assistant import (
+        interpret_question,
+        format_value,
+        METRICS,
+    )
+
+    return interpret_question, format_value, METRICS
+
+
+# CELL 13: AI research interface
+@app.cell(hide_code=True)
+def _(mo):
+    ai_question = mo.ui.text_area(
+        placeholder="What was Apple's revenue in 2025?",
+        label="Your financial question",
+        max_length=500,
+        full_width=True,
+    ).form(
+        submit_button_label="Ask AI",
+        clear_on_submit=False,
+    )
+
+    mo.vstack([
+        mo.md("""
+        ---
+
+        ## AI Research Assistant
+
+        Explore company financial statements
+        by asking questions in natural language.
+
+        **Supported companies:** Apple, Microsoft,
+        Alphabet, Amazon and NVIDIA.
+
+        **Available fiscal years:** 2020–2025.
+
+        **Available metrics:** Revenue, net income
+        and net profit margin.
+
+        Questions are processed through OpenRouter
+        using DeepSeek. Do not enter personal or
+        confidential information.
+        """),
+        ai_question,
+    ])
+
+    return ai_question,
+
+
+# CELL 14: Interpret the user's question
+@app.cell
+def _(mo, ai_question, interpret_question):
+    mo.stop(ai_question.value is None)
+
+    ai_parameters = None
+    ai_error = None
+
+    try:
+        ai_parameters = interpret_question(
+            ai_question.value
+        )
+
+    except (ValueError, RuntimeError) as error:
+        ai_error = str(error)
+
+    return ai_parameters, ai_error
+
+
+# CELL 15: Query the database
+@app.cell
+def _(mo, ai_parameters, ai_error, query_database):
+    mo.stop(
+        ai_error is not None,
+        mo.callout(
+            ai_error or "",
+            kind="warn",
+        ),
+    )
+
+    mo.stop(ai_parameters is None)
+
+    ai_sql = """
+        SELECT
+            a.name AS company,
+            t.ticker,
+            f.fiscal_year,
+            f.revenue,
+            f.net_income,
+            f.net_income * 100.0
+                / f.revenue AS net_profit_margin,
+            f.source_url
+        FROM company_financials AS f
+        INNER JOIN assets AS a
+            ON f.asset_id = a.asset_id
+        INNER JOIN ticker_history AS t
+            ON a.asset_id = t.asset_id
+            AND t.end_date IS NULL
+        WHERE f.asset_id = ?
+            AND f.fiscal_year BETWEEN ? AND ?
+        ORDER BY f.fiscal_year
+    """
+
+    ai_results = query_database(
+        ai_sql,
+        [
+            ai_parameters["asset_id"],
+            ai_parameters["start_year"],
+            ai_parameters["end_year"],
+        ],
+    )
+
+    return ai_sql, ai_results
+
+
+# CELL 16: Display the financial research result
+@app.cell(hide_code=True)
+def _(
+    mo,
+    ai_results,
+    ai_parameters,
+    format_value,
+    METRICS,
+):
+    mo.stop(
+        ai_results.is_empty(),
+        mo.md("No matching financial records found."),
+    )
+
+    ai_metric = ai_parameters["metric"]
+    ai_metric_label = METRICS[ai_metric]
+
+    ai_rows = ai_results.to_dicts()
+
+    ai_answer_lines = [
+        (
+            f"**{row['company']} — FY "
+            f"{row['fiscal_year']}:** "
+            f"{format_value(row[ai_metric], ai_metric)}"
+        )
+        for row in ai_rows
+    ]
+
+    mo.vstack([
+        mo.md(f"### Research result: {ai_metric_label}"),
+        mo.callout(
+            mo.md("\n\n".join(ai_answer_lines)),
+            kind="success",
+        ),
+        mo.md(
+            f"**Interpreted company:** "
+            f"{ai_parameters['ticker']}\n\n"
+            f"**Financial metric:** "
+            f"{ai_metric_label}\n\n"
+            f"**Fiscal years:** "
+            f"{ai_parameters['start_year']}–"
+            f"{ai_parameters['end_year']}"
+        ),
+        mo.md(
+            f"[View SEC source data]"
+            f"({ai_rows[0]['source_url']})"
+        ),
+        mo.md("""
+        The AI interprets your question.
+        All financial figures are retrieved from
+        the SEC financial database through
+        parameterised SQL queries.
+        """),
+    ])
 
     return
 

@@ -18,4 +18,21 @@ The AI step will interpret a user's natural language question and extract the re
 
 1. Open this folder in a terminal.
 2. `uv sync`
-3. `uv run marimo run <your-notebook>.py`, with the path to your notebook in place of `<your-notebook>.py`, angle brackets included.
+3. `uv run python db/build.py`
+4. For AI questions, set `OPENROUTER_API_KEY` in your local, Git-ignored `.env` file.
+5. `uv run marimo run dashboard.py`
+
+## Data provenance
+
+The original investment club data is generated demonstration data, including
+members, portfolios, trades and closing prices. It is not actual market data.
+
+The 30 company financial records use SEC Company Facts sources linked in
+`db/data/company_financials.csv`. That dataset was committed on 2026-12-03;
+the original download date was not recorded and has not been independently
+established by this audit. No new financial data was downloaded during the audit.
+
+## Audit checks
+
+Run `uv run python audit_checks.py` for local checks without AI credits.
+Add `--live` to make two OpenRouter requests using the configured key.
