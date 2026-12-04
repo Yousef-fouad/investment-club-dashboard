@@ -1,4 +1,4 @@
-# Investment Club Research Dashboard
+﻿# Investment Club Research Dashboard
 
 [Public Render dashboard](https://investment-club-dashboard.onrender.com/) · [GitHub repository](https://github.com/Yousef-fouad/investment-club-dashboard)
 
@@ -67,7 +67,7 @@ The original members, portfolios, trades and closing prices are generated demons
 
 Expected database: 15 members, 18 portfolios, 12 assets, 13 ticker-history records, 3,340 closing prices, 344 trades and 30 financial records, plus `portfolio_holdings` and `financial_overview` views. The financial join retains 30 rows before and after, without duplicate or missing company-year combinations.
 
-[Independent Python verification — Cell 17](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L638) reads the CSV directly, loops over selected years, computes net income / revenue × 100, and compares each result with SQL using a tolerance of 0.000001 percentage points. PASS also requires matching year coverage and row counts.
+[Independent Python verification — Cell 17](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L679) reads the CSV directly, loops over selected years, computes net income / revenue × 100, and compares each result with SQL using a tolerance of 0.000001 percentage points. PASS also requires matching year coverage and row counts.
 
 For example, Apple's 2025 revenue is $416.161 billion and net income is $112.010 billion, giving approximately 26.92% margin. Agreement checks the calculations against the stored CSV; it does not independently verify the filings.
 
@@ -75,7 +75,7 @@ For example, Apple's 2025 revenue is $416.161 billion and net income is $112.010
 
 ### SQL join
 
-[Cell 6](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L190) joins `company_financials` to `assets` on `asset_id`, then adds `ticker_history` on the same ID with `end_date IS NULL`. Financial figures come from the first table, company names/sectors from the second and current ticker symbols from the third. Current tickers label historical periods.
+[Cell 6](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L227) joins `company_financials` to `assets` on `asset_id`, then adds `ticker_history` on the same ID with `end_date IS NULL`. Financial figures come from the first table, company names/sectors from the second and current ticker symbols from the third. Current tickers label historical periods.
 
 The asset ID and year endpoints are supplied separately to three `?` placeholders. SQL filters the requested rows and calculates margin. Only the small result is loaded into the page. The full join has 30 rows before and after; one company returns at most six annual rows.
 
@@ -85,7 +85,7 @@ The asset ID and year endpoints are supplied separately to three `?` placeholder
 
 [The request function](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/ai_assistant.py#L201) uses python-dotenv and the environment key, rejects explicit out-of-range years locally, and calls the required model for language interpretation. It requests neither executable SQL nor financial figures.
 
-[Cell 14](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L515) handles parameters or a user-facing error. [Cell 15](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L534) passes validated asset ID and years to fixed SQL with `?` placeholders. The metric selects an allowed database result field. All financial answers come from DuckDB.
+[Cell 14](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L555) handles parameters or a user-facing error. [Cell 15](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L575) passes validated asset ID and years to fixed SQL with `?` placeholders. The metric selects an allowed database result field. All financial answers come from DuckDB.
 
 ## The verification question
 
@@ -97,6 +97,7 @@ Later browser checks caught temporary new-heading/old-row mismatches during reac
 
 ## Going Further
 
-[Cross-company benchmarking — Cell 18](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L761) compares five companies for the last selected year, ranks them by the selected metric, and shows the selected company's value/rank and the unweighted five-company average.
+[Cross-company benchmarking — Cell 18](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L800) compares five companies for the last selected year, ranks them by the selected metric, and shows the selected company's value/rank and the unweighted five-company average.
 
 Green selection, grey peers, hover outlines and detailed tooltips support comparison. Companies have different business models and fiscal year-end dates, so this selected group is not necessarily a direct industry peer group. These features and the external-feedback improvements extend the original historical analysis without changing its data or calculations.
+
