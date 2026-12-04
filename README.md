@@ -20,7 +20,9 @@ The AI step will interpret a user's natural language question and extract the re
 
 Open the public dashboard, select a company, fiscal-year range and metric, or submit a question with **Ask AI**. Supported companies: Apple, Microsoft, Alphabet, Amazon and NVIDIA. Historical fiscal years: 2020–2025. This educational research product provides historical results, not forecasts or investment advice. The free Render service may take time to start after inactivity.
 
-**WebEx recording:** TODO — add the walkthrough recording link.
+**Product:** [Open the live dashboard on Render](https://investment-club-dashboard.onrender.com/)
+
+**Walkthrough video:** [Watch the recording (Google Drive)](https://drive.google.com/file/d/1mZzlc7LFaN6D1d2ka-8J34YsTxUyl7tA/view?usp=sharing)
 
 Run locally from this repository's root:
 
