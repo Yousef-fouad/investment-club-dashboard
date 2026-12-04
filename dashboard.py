@@ -13,7 +13,51 @@ def _():
     import polars as pl
     from pathlib import Path
 
-    return mo, duckdb, alt, pl, Path
+    dashboard_palette = {
+        "Revenue": "#2563eb",
+        "Net Income": "#0f766e",
+        "Net Profit Margin": "#7c3aed",
+        "selected": "#16a34a",
+        "peer": "#64748b",
+        "text": "#334155",
+        "grid": "#e2e8f0",
+    }
+
+    return mo, duckdb, alt, pl, Path, dashboard_palette
+
+
+# Responsive layout and loading states
+@app.cell(hide_code=True)
+def _(mo):
+    mo.Html("""
+    <style>
+    .marimo-cell, .output-area, .output { min-width: 0; max-width: 100%; }
+    [style*="--research-filters"] > div {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+    [style*="--research-filters"] > div > div { min-width: 0; }
+    marimo-table { display: block; min-width: 0; max-width: 100%; overflow-x: auto; }
+    .marimo-output-stale:not(:has([style*="--research-filters"])),
+    .marimo-output-loading:not(:has([style*="--research-filters"])) {
+        position: relative; min-height: 3rem;
+    }
+    .marimo-output-stale:not(:has([style*="--research-filters"])) > *,
+    .marimo-output-loading:not(:has([style*="--research-filters"])) > * {
+        visibility: hidden; pointer-events: none;
+    }
+    .marimo-output-stale:not(:has([style*="--research-filters"]))::before,
+    .marimo-output-loading:not(:has([style*="--research-filters"]))::before {
+        content: "Updating results…"; position: absolute; top: 0.5rem;
+    }
+    @media (max-width: 700px) {
+        [style*="--research-filters"] > div { grid-template-columns: minmax(0, 1fr); }
+        .marimo-cell .output > div { min-width: 0; }
+        marimo-stat { min-width: 0; overflow-wrap: anywhere; }
+    }
+    </style>
+    """)
+    return
 
 
 # CELL 2: Database connection
@@ -109,17 +153,38 @@ def _(mo, company_options):
         full_width=True,
     )
 
+    return company_filter, year_filter, metric_filter
+
+
+# Filter layout and current selection context
+@app.cell(hide_code=True)
+def _(mo, company_filter, year_filter, metric_filter, company_options):
+    _company_label = ""
+    for _label, _asset_id in company_options.items():
+        if _asset_id == company_filter.value:
+            _company_label = _label
+    selection_context = (
+        f"{_company_label} | FY {year_filter.value[0]}–{year_filter.value[1]}"
+        f" | {metric_filter.value}"
+    )
+
     mo.vstack([
         mo.md("## Research filters"),
         mo.hstack([
             company_filter,
-            year_filter,
+            mo.vstack([
+                year_filter,
+                mo.md(
+                    f"**Start:** {year_filter.value[0]} · "
+                    f"**End:** {year_filter.value[1]}"
+                ),
+            ]),
             metric_filter,
-        ], widths=[1, 1.5, 1]),
+        ], widths=[1, 1.5, 1]).style({"--research-filters": "1"}),
         mo.md("---"),
     ])
 
-    return company_filter, year_filter, metric_filter
+    return selection_context,
 
 
 # CELL 6: Parameterised SQL join
@@ -196,24 +261,24 @@ def _(mo, financial_data):
 
 # CELL 8: Key performance indicators
 @app.cell(hide_code=True)
-def _(mo, latest):
+def _(mo, latest, dashboard_palette):
     revenue_card = mo.stat(
         label="Annual Revenue",
         value=f"${latest['revenue'] / 1e9:,.2f}B",
         bordered=True,
-    )
+    ).style({"border-top": f"4px solid {dashboard_palette['Revenue']}"})
 
     income_card = mo.stat(
         label="Net Income",
         value=f"${latest['net_income'] / 1e9:,.2f}B",
         bordered=True,
-    )
+    ).style({"border-top": f"4px solid {dashboard_palette['Net Income']}"})
 
     margin_card = mo.stat(
         label="Net Profit Margin",
         value=f"{latest['net_profit_margin']:.2f}%",
         bordered=True,
-    )
+    ).style({"border-top": f"4px solid {dashboard_palette['Net Profit Margin']}"})
 
     mo.hstack([
         revenue_card,
@@ -232,6 +297,7 @@ def _(
     financial_data,
     metric_filter,
     company_name,
+    dashboard_palette,
 ):
     metric_settings = {
         "Revenue": ("revenue", "USD billions", 1e9),
@@ -247,13 +313,29 @@ def _(
         metric_settings[metric_filter.value]
     )
 
-    chart_rows = [
-        {
+    chart_rows = []
+    for row in financial_data.to_dicts():
+        _value = row[metric_column] / divisor
+        if metric_filter.value == "Net Profit Margin":
+            _formatted_value = f"{_value:,.2f}%"
+        else:
+            _formatted_value = f"${_value:,.3f} billion"
+        chart_rows.append({
+            "Company": row["company"],
             "Fiscal Year": str(row["fiscal_year"]),
-            "Value": row[metric_column] / divisor,
-        }
-        for row in financial_data.to_dicts()
-    ]
+            "Metric": metric_filter.value,
+            "Value": _value,
+            "Formatted Value": _formatted_value,
+        })
+
+    _history_hover = alt.selection_point(
+        name="history_hover",
+        fields=["Fiscal Year"],
+        nearest=True,
+        on="pointerover",
+        clear="pointerout",
+        empty=False,
+    )
 
     chart_base = alt.Chart(
         alt.Data(values=chart_rows)
@@ -268,21 +350,25 @@ def _(
             title=axis_title,
         ),
         tooltip=[
+            alt.Tooltip("Company:N"),
             alt.Tooltip("Fiscal Year:O"),
-            alt.Tooltip(
-                "Value:Q",
-                title=metric_filter.value,
-                format=",.2f",
-            ),
+            alt.Tooltip("Metric:N"),
+            alt.Tooltip("Formatted Value:N", title="Value"),
         ],
     )
 
     chart = (
-        chart_base.mark_line(
-            color="#16a34a",
+        (chart_base.mark_line(
+            color=dashboard_palette[metric_filter.value],
             strokeWidth=3,
-            point=True,
-        )
+        ) + chart_base.mark_circle(
+            color=dashboard_palette[metric_filter.value],
+            stroke="white",
+            strokeWidth=2,
+        ).encode(
+            size=alt.condition(_history_hover, alt.value(180), alt.value(70)),
+            opacity=alt.value(1),
+        ).add_params(_history_hover))
         .properties(
             title=(
                 f"{company_name} — "
@@ -291,11 +377,19 @@ def _(
             height=350,
             width="container",
         )
+        .configure_axis(
+            labelColor=dashboard_palette["text"],
+            titleColor=dashboard_palette["text"],
+            gridColor=dashboard_palette["grid"],
+        )
+        .configure_view(stroke=None)
     )
 
     mo.vstack([
         mo.md("## Historical performance"),
-        mo.ui.altair_chart(chart),
+        mo.ui.altair_chart(
+            chart, chart_selection=False, legend_selection=False,
+        ),
     ])
 
     return
@@ -303,7 +397,7 @@ def _(
 
 # CELL 10: Financial data table
 @app.cell(hide_code=True)
-def _(mo, pl, financial_data):
+def _(mo, pl, financial_data, selection_context):
     display_table = financial_data.select([
         pl.col("fiscal_year").alias("Fiscal Year"),
         (
@@ -319,7 +413,9 @@ def _(mo, pl, financial_data):
 
     mo.vstack([
         mo.md("## Annual financial statements"),
-        mo.ui.table(display_table),
+        mo.ui.table(display_table, label=selection_context).style(
+            {"min-width": "0", "max-width": "100%", "overflow-x": "auto"}
+        ),
     ])
 
     return display_table,
@@ -541,7 +637,7 @@ def _(
 
 # CELL 17: Independent Python and SQL verification
 @app.cell
-def _(mo, Path, financial_data, company_filter, year_filter):
+def _(mo, Path, financial_data, company_filter, year_filter, selection_context):
     import csv
     import math
 
@@ -655,7 +751,9 @@ def _(mo, Path, financial_data, company_filter, year_filter):
             ),
         ),
 
-        mo.ui.table(verification_results),
+        mo.ui.table(verification_results, label=selection_context).style(
+            {"min-width": "0", "max-width": "100%", "overflow-x": "auto"}
+        ),
     ])
 
     return verification_results, verification_passed
@@ -669,6 +767,8 @@ def _(
     company_filter,
     year_filter,
     metric_filter,
+    dashboard_palette,
+    selection_context,
 ):
     _comparison_year = year_filter.value[1]
 
@@ -726,6 +826,22 @@ def _(
         for _row in comparison_data.to_dicts()
     ]
 
+    for _row in _rows:
+        _row["Fiscal Year"] = str(_comparison_year)
+        _row["Metric"] = metric_filter.value
+        if metric_filter.value == "Net Profit Margin":
+            _row["Formatted Value"] = f"{_row['Value']:,.2f}%"
+        else:
+            _row["Formatted Value"] = f"${_row['Value']:,.3f} billion"
+
+    _comparison_hover = alt.selection_point(
+        name="comparison_hover",
+        fields=["Company"],
+        on="pointerover",
+        clear="pointerout",
+        empty=False,
+    )
+
     _rows.sort(
         key=lambda row: row["Value"],
         reverse=True,
@@ -762,20 +878,27 @@ def _(
                 "Selected:N",
                 scale=alt.Scale(
                     domain=[True, False],
-                    range=["#16a34a", "#64748b"],
+                    range=[dashboard_palette["selected"], dashboard_palette["peer"]],
                 ),
                 legend=None,
+            ),
+            stroke=alt.condition(
+                _comparison_hover,
+                alt.value(dashboard_palette["text"]),
+                alt.value("transparent"),
+            ),
+            strokeWidth=alt.condition(
+                _comparison_hover, alt.value(2), alt.value(0),
             ),
             tooltip=[
                 alt.Tooltip("Company:N"),
                 alt.Tooltip("Ticker:N"),
-                alt.Tooltip(
-                    "Value:Q",
-                    title=metric_filter.value,
-                    format=",.2f",
-                ),
+                alt.Tooltip("Fiscal Year:N"),
+                alt.Tooltip("Metric:N"),
+                alt.Tooltip("Formatted Value:N", title="Value"),
             ],
         )
+        .add_params(_comparison_hover)
         .properties(
             title=(
                 f"{metric_filter.value} comparison "
@@ -784,6 +907,12 @@ def _(
             height=300,
             width="container",
         )
+        .configure_axis(
+            labelColor=dashboard_palette["text"],
+            titleColor=dashboard_palette["text"],
+            gridColor=dashboard_palette["grid"],
+        )
+        .configure_view(stroke=None)
     )
 
     _ranking_table = [
@@ -844,7 +973,10 @@ def _(
 
         mo.md("### Financial Rankings"),
 
-        mo.ui.table(_ranking_table),
+        mo.ui.table(
+            _ranking_table,
+            label=f"{selection_context} | Benchmark FY {_comparison_year}",
+        ).style({"min-width": "0", "max-width": "100%", "overflow-x": "auto"}),
 
         mo.md("""
         **Methodology:** Companies are ranked from

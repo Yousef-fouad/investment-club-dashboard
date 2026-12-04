@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from pathlib import Path
 
 import anthropic
@@ -9,6 +10,12 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 MODEL = "deepseek/deepseek-v4.1-flash-1017"
+
+SUPPORT_TEXT = (
+    "Supported companies: Apple (AAPL), Microsoft (MSFT), "
+    "Alphabet/Google (GOOGL), Amazon (AMZN) and NVIDIA (NVDA). "
+    "Supported historical fiscal years: 2020–2025."
+)
 
 COMPANIES = {
     "AAPL": 1,
@@ -53,6 +60,7 @@ Rules:
 - Never invent financial numbers.
 - Never generate SQL or executable code.
 - Reject unsupported companies, metrics or years.
+- Reject forecasts and predictions, including questions about next year.
 - Reject ambiguous questions.
 - Reject questions requesting multiple companies
   or multiple financial metrics.
@@ -60,6 +68,10 @@ Rules:
 
 For unsupported questions, return:
 {"error": "Unsupported question"}
+
+For an unsupported company, instead return only:
+{"error": "unsupported_company", "company": "exact company name or ticker from the question"}
+Never substitute a supported company for an unsupported company.
 
 Example question:
 What was Apple's revenue in 2025?
@@ -111,14 +123,28 @@ def read_json(text):
     return json.loads(text.strip(), object_pairs_hook=unique_fields)
 
 
-def validate_reply(values):
+def validate_reply(values, question=None):
     if not isinstance(values, dict):
         raise ValueError("Invalid AI response.")
 
     if "error" in values:
+        if (
+            set(values) == {"error", "company"}
+            and values["error"] == "unsupported_company"
+            and isinstance(values["company"], str)
+            and 0 < len(values["company"]) <= 80
+            and re.fullmatch(r"[\w .&'-]+", values["company"])
+            and question is not None
+            and values["company"].casefold() in question.casefold()
+        ):
+            raise ValueError(
+                f"Unsupported company: {values['company']}. {SUPPORT_TEXT}"
+            )
         raise ValueError(
-            "Please enter a supported company, "
-            "financial metric and fiscal year."
+            "This question is unsupported or ambiguous. Ask about one company "
+            "and one metric: revenue, net income or net profit margin. "
+            "The assistant does not provide forecasts. "
+            + SUPPORT_TEXT
         )
 
     required = {
@@ -142,7 +168,7 @@ def validate_reply(values):
         raise ValueError("Invalid ticker.")
 
     if ticker not in COMPANIES:
-        raise ValueError("Unsupported company.")
+        raise ValueError(f"Unsupported company ticker: {ticker}. {SUPPORT_TEXT}")
 
     if not isinstance(metric, str):
         raise ValueError("Invalid financial metric.")
@@ -158,7 +184,9 @@ def validate_reply(values):
 
     if not 2020 <= start_year <= end_year <= 2025:
         raise ValueError(
-            "Available fiscal years are 2020–2025."
+            f"Unsupported fiscal year range: {start_year}–{end_year}. "
+            "The assistant covers historical fiscal years 2020–2025 "
+            f"and does not provide forecasts. {SUPPORT_TEXT}"
         )
 
     return {
@@ -182,6 +210,18 @@ def interpret_question(question):
     if len(question) > 500:
         raise ValueError(
             "Please use 500 characters or fewer."
+        )
+
+    unsupported_years = []
+    for year_text in re.findall(r"\b(?:19|20|21)\d{2}\b", question):
+        year = int(year_text)
+        if not 2020 <= year <= 2025 and year_text not in unsupported_years:
+            unsupported_years.append(year_text)
+    if unsupported_years:
+        raise ValueError(
+            "Unsupported fiscal year(s): " + ", ".join(unsupported_years)
+            + ". The assistant covers historical fiscal years 2020–2025 "
+            + "and does not provide forecasts. " + SUPPORT_TEXT
         )
 
     client = make_client()
@@ -214,7 +254,7 @@ def interpret_question(question):
             "Please rephrase your question."
         ) from None
 
-    return validate_reply(values)
+    return validate_reply(values, question)
 
 
 def format_value(value, metric):

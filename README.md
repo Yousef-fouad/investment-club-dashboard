@@ -1,4 +1,6 @@
-# Your project's name
+# Investment Club Research Dashboard
+
+[Public Render dashboard](https://investment-club-dashboard.onrender.com/) · [GitHub repository](https://github.com/Yousef-fouad/investment-club-dashboard)
 
 ## The Plan
 
@@ -16,23 +18,85 @@ The AI step will interpret a user's natural language question and extract the re
 
 ## How to use it
 
-1. Open this folder in a terminal.
-2. `uv sync`
-3. `uv run python db/build.py`
-4. For AI questions, set `OPENROUTER_API_KEY` in your local, Git-ignored `.env` file.
-5. `uv run marimo run dashboard.py`
+Open the public dashboard, select a company, fiscal-year range and metric, or submit a question with **Ask AI**. Supported companies: Apple, Microsoft, Alphabet, Amazon and NVIDIA. Historical fiscal years: 2020–2025. This educational research product provides historical results, not forecasts or investment advice. The free Render service may take time to start after inactivity.
 
-## Data provenance
+**WebEx recording:** TODO — add the walkthrough recording link.
 
-The original investment club data is generated demonstration data, including
-members, portfolios, trades and closing prices. It is not actual market data.
+Run locally from this repository's root:
 
-The 30 company financial records use SEC Company Facts sources linked in
-`db/data/company_financials.csv`. That dataset was committed on 2026-12-03;
-the original download date was not recorded and has not been independently
-established by this audit. No new financial data was downloaded during the audit.
+```powershell
+uv sync --frozen
+uv run python db/build.py
+uv run marimo run dashboard.py
+```
 
-## Audit checks
+Set `OPENROUTER_API_KEY` in the local, Git-ignored `.env` file; on Render use environment settings. Never commit the key. The required configuration remains OpenRouter, the `anthropic` SDK, model `deepseek/deepseek-v4.1-flash-1017`, base URL `https://openrouter.ai/api`, disabled thinking and 300 maximum output tokens.
 
-Run `uv run python audit_checks.py` for local checks without AI credits.
-Add `--live` to make two OpenRouter requests using the configured key.
+Run checks without AI credits:
+
+```powershell
+uv run marimo check dashboard.py
+uv run python audit_checks.py
+uv run python feedback_checks.py
+uv run python dashboard.py
+```
+
+Adding `--live` to the audit command makes two paid API requests. See [testing_report.md](testing_report.md) for actual results and limitations. [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock) record dependencies; the generated DuckDB file is ignored by Git.
+
+## The person who tried it
+
+A finance professional outside OIM6301 tested the deployed dashboard. Identity and employment details are omitted from this public repository. The feedback supplied during development led to five improvements:
+
+| Recommendation | Implementation |
+| --- | --- |
+| More colour | Blue revenue, teal net income and purple margin charts, with matching KPI accents; selected comparison company green and peers grey. |
+| Interactive hover options | Company, fiscal year, metric and formatted values in tooltips; larger hovered points and outlined hovered bars. |
+| Table synchronisation | Shared company/year/metric context for all three tables, plus an updating message while dependent output refreshes. |
+| Mobile responsiveness | Filters stack below 700 pixels; start/end years stay visible; wide tables scroll within their containers. |
+| Clearer AI rejections | Unsupported company/year explanations list the supported scope; future-year requests explain that forecasts are unavailable. |
+
+Financial calculations, SQL and independent verification are preserved. Developer tests are separate from external feedback; no external retest is claimed.
+
+## How I know these numbers are right
+
+[The SEC financial CSV](db/data/company_financials.csv) contains 30 records: five companies × six years, 2020–2025. Records include reporting periods, USD revenue and income, XBRL tags, filing dates, accession numbers and Company Facts source addresses. [The collector](db/fetch_financials.py) defines extraction rules; [the builder](db/build.py) recreates the database and validates constraints and counts.
+
+Source: [SEC EDGAR Company Facts API documentation](https://www.sec.gov/search-filings/edgar-application-programming-interfaces). The dataset was committed on 2026-12-03. The original download date was not recorded; the commit date is not a verified download date. No financial data was replaced during these checks. This audit did not independently authenticate historical figures against the original filings.
+
+The original members, portfolios, trades and closing prices are generated demonstration data, not actual member records or market observations.
+
+Expected database: 15 members, 18 portfolios, 12 assets, 13 ticker-history records, 3,340 closing prices, 344 trades and 30 financial records, plus `portfolio_holdings` and `financial_overview` views. The financial join retains 30 rows before and after, without duplicate or missing company-year combinations.
+
+[Independent Python verification — Cell 17](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L638) reads the CSV directly, loops over selected years, computes net income / revenue × 100, and compares each result with SQL using a tolerance of 0.000001 percentage points. PASS also requires matching year coverage and row counts.
+
+For example, Apple's 2025 revenue is $416.161 billion and net income is $112.010 billion, giving approximately 26.92% margin. Agreement checks the calculations against the stored CSV; it does not independently verify the filings.
+
+## Your SQL join and your AI step
+
+### SQL join
+
+[Cell 6](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L190) joins `company_financials` to `assets` on `asset_id`, then adds `ticker_history` on the same ID with `end_date IS NULL`. Financial figures come from the first table, company names/sectors from the second and current ticker symbols from the third. Current tickers label historical periods.
+
+The asset ID and year endpoints are supplied separately to three `?` placeholders. SQL filters the requested rows and calculates margin. Only the small result is loaded into the page. The full join has 30 rows before and after; one company returns at most six annual rows.
+
+### AI step
+
+[Interpretation and validation](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/ai_assistant.py#L126) accepts exactly four fields for success: ticker, metric, start year and end year. Python checks JSON, fields, types, allowed companies/metrics and year bounds. A separate, explicitly defined rejection response may identify an unsupported company; it never becomes query input.
+
+[The request function](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/ai_assistant.py#L201) uses python-dotenv and the environment key, rejects explicit out-of-range years locally, and calls the required model for language interpretation. It requests neither executable SQL nor financial figures.
+
+[Cell 14](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L515) handles parameters or a user-facing error. [Cell 15](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L534) passes validated asset ID and years to fixed SQL with `?` placeholders. The metric selects an allowed database result field. All financial answers come from DuckDB.
+
+## The verification question
+
+An early AI-generated version placed `app.run()` before the assistant cells. Marimo parsed only 11 cells and omitted the AI interface. The premature guard was removed, leaving one final guard after every cell. The correction was checked through notebook parsing, execution, Marimo validation and browser submissions.
+
+The integration correction is in [commit 56606d3](https://github.com/Yousef-fouad/investment-club-dashboard/commit/56606d3). [audit_checks.py](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/audit_checks.py) checks the initial interface, mocked AI through actual DuckDB queries, invalid replies, required API settings and filter changes. [feedback_checks.py](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/feedback_checks.py) checks repeated filter states, table contexts, rankings, independent verification and rejection messages.
+
+Later browser checks caught temporary new-heading/old-row mismatches during reactive refreshes. Tables now carry selection context, and stale/loading output is hidden behind an updating message. This is why generated code needs runtime and browser checks as well as syntax validation.
+
+## Going Further
+
+[Cross-company benchmarking — Cell 18](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L761) compares five companies for the last selected year, ranks them by the selected metric, and shows the selected company's value/rank and the unweighted five-company average.
+
+Green selection, grey peers, hover outlines and detailed tooltips support comparison. Companies have different business models and fiscal year-end dates, so this selected group is not necessarily a direct industry peer group. These features and the external-feedback improvements extend the original historical analysis without changing its data or calculations.
