@@ -45,7 +45,7 @@ Adding `--live` to the audit command makes two paid API requests. See [testing_r
 
 ## The person who tried it
 
-A finance professional outside OIM6301 tested the deployed dashboard. Identity and employment details are omitted from this public repository. The feedback supplied during development led to five improvements:
+A finance professional outside OIM6301 tested the deployed dashboard. He explored the historical financial charts, changed the compnay selection and reviewed the financial results nefroe recommending improvements to the interface Identity and employment details are omitted from this public repository. The feedback supplied during development led to five improvements:
 
 | Recommendation | Implementation |
 | --- | --- |
@@ -100,4 +100,5 @@ Later browser checks caught temporary new-heading/old-row mismatches during reac
 [Cross-company benchmarking — Cell 18](https://github.com/Yousef-fouad/investment-club-dashboard/blob/main/dashboard.py#L800) compares five companies for the last selected year, ranks them by the selected metric, and shows the selected company's value/rank and the unweighted five-company average.
 
 Green selection, grey peers, hover outlines and detailed tooltips support comparison. Companies have different business models and fiscal year-end dates, so this selected group is not necessarily a direct industry peer group. These features and the external-feedback improvements extend the original historical analysis without changing its data or calculations.
+
 
