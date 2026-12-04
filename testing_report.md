@@ -127,29 +127,3 @@ A temporary "Failed update value" notification appeared during initial inspectio
 The redesigned interface was visually inspected on desktop. Mobile responsiveness and exhaustive regression tests were not repeated after the final redesign.
 
 The demonstrated core functionality is operational on the public deployment. No further feature development is planned.
-
-
-## Final public deployment verification — 4 December 2026
-
-Manual checks were performed on the public Render dashboard following the redesign and publication of the stylesheet and dark theme configuration.
-
-| Test | Result |
-| --- | --- |
-| Public website accessibility | PASS |
-| Dark theme and redesigned interface | PASS |
-| Colour-coded KPI cards | PASS |
-| Company filter: Apple to Alphabet | PASS |
-| Historical chart updates | PASS |
-| Interactive hover tooltips | PASS |
-| Apple 2025 revenue through AI | PASS: $416.161 billion |
-| Alphabet 2025 revenue | PASS: $402.84 billion |
-| Alphabet 2025 net income | PASS: $132.17 billion |
-| Alphabet 2025 net profit margin | PASS: 32.81% |
-| Independent Python versus SQL verification | PASS: all six annual periods |
-
-A temporary "Failed update value" notification appeared during initial inspection but did not prevent the subsequent demonstrated functions from working.
-
-The redesigned interface was visually inspected on desktop. Mobile responsiveness and exhaustive regression tests were not repeated after the final redesign.
-
-The demonstrated core functionality is operational on the public deployment. No further feature development is planned.
-
