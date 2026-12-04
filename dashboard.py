@@ -660,5 +660,208 @@ def _(mo, Path, financial_data, company_filter, year_filter):
 
     return verification_results, verification_passed
 
+# CELL 18: Cross-company financial comparison
+@app.cell(hide_code=True)
+def _(
+    mo,
+    alt,
+    query_database,
+    company_filter,
+    year_filter,
+    metric_filter,
+):
+    _comparison_year = year_filter.value[1]
+
+    comparison_sql = """
+        SELECT
+            a.asset_id,
+            a.name AS company,
+            t.ticker,
+            f.fiscal_year,
+            f.revenue,
+            f.net_income,
+            f.net_income * 100.0
+                / f.revenue AS net_profit_margin
+        FROM company_financials AS f
+        INNER JOIN assets AS a
+            ON f.asset_id = a.asset_id
+        INNER JOIN ticker_history AS t
+            ON a.asset_id = t.asset_id
+            AND t.end_date IS NULL
+        WHERE f.fiscal_year = ?
+        ORDER BY a.name
+    """
+
+    comparison_data = query_database(
+        comparison_sql,
+        [_comparison_year],
+    )
+
+    mo.stop(
+        comparison_data.is_empty(),
+        mo.md("No comparison data available."),
+    )
+
+    _metric_settings = {
+        "Revenue": ("revenue", 1e9, "USD billions"),
+        "Net Income": ("net_income", 1e9, "USD billions"),
+        "Net Profit Margin": (
+            "net_profit_margin", 1, "Percentage (%)"
+        ),
+    }
+
+    _column, _divisor, _unit = (
+        _metric_settings[metric_filter.value]
+    )
+
+    _rows = [
+        {
+            "Company": _row["company"],
+            "Ticker": _row["ticker"],
+            "Value": _row[_column] / _divisor,
+            "Selected": (
+                _row["asset_id"] == company_filter.value
+            ),
+        }
+        for _row in comparison_data.to_dicts()
+    ]
+
+    _rows.sort(
+        key=lambda row: row["Value"],
+        reverse=True,
+    )
+
+    _average = sum(
+        row["Value"] for row in _rows
+    ) / len(_rows)
+
+    _selected_rank = next(
+        index
+        for index, row in enumerate(_rows, start=1)
+        if row["Selected"]
+    )
+
+    _selected = _rows[_selected_rank - 1]
+
+    def _format(value):
+        if metric_filter.value == "Net Profit Margin":
+            return f"{value:,.2f}%"
+        return f"${value:,.2f}B"
+
+    _chart = (
+        alt.Chart(alt.Data(values=_rows))
+        .mark_bar(cornerRadiusEnd=5)
+        .encode(
+            x=alt.X("Value:Q", title=_unit),
+            y=alt.Y(
+                "Company:N",
+                sort="-x",
+                title=None,
+            ),
+            color=alt.Color(
+                "Selected:N",
+                scale=alt.Scale(
+                    domain=[True, False],
+                    range=["#16a34a", "#64748b"],
+                ),
+                legend=None,
+            ),
+            tooltip=[
+                alt.Tooltip("Company:N"),
+                alt.Tooltip("Ticker:N"),
+                alt.Tooltip(
+                    "Value:Q",
+                    title=metric_filter.value,
+                    format=",.2f",
+                ),
+            ],
+        )
+        .properties(
+            title=(
+                f"{metric_filter.value} comparison "
+                f"— FY {_comparison_year}"
+            ),
+            height=300,
+            width="container",
+        )
+    )
+
+    _ranking_table = [
+        {
+            "Rank": index,
+            "Company": row["Company"],
+            "Ticker": row["Ticker"],
+            f"{metric_filter.value} ({_unit})": (
+                round(row["Value"], 3)
+            ),
+        }
+        for index, row in enumerate(_rows, start=1)
+    ]
+
+    mo.vstack([
+        mo.md(f"""
+        ---
+
+        ## Cross-Company Financial Comparison
+
+        Compare the five supported companies using
+        **{metric_filter.value}** for fiscal year
+        **{_comparison_year}**.
+
+        The selected company is highlighted in green.
+        Change the research filters above to update
+        this comparison.
+        """),
+
+        mo.hstack([
+            mo.stat(
+                label="Selected Company",
+                value=_selected["Company"],
+                bordered=True,
+            ),
+            mo.stat(
+                label="Company Ranking",
+                value=f"{_selected_rank} of {len(_rows)}",
+                bordered=True,
+            ),
+            mo.stat(
+                label="Selected Company Value",
+                value=_format(_selected["Value"]),
+                bordered=True,
+            ),
+            mo.stat(
+                label="Five-Company Average",
+                value=_format(_average),
+                bordered=True,
+            ),
+        ], widths="equal"),
+
+        mo.ui.altair_chart(
+            _chart,
+            chart_selection=False,
+            legend_selection=False,
+        ),
+
+        mo.md("### Financial Rankings"),
+
+        mo.ui.table(_ranking_table),
+
+        mo.md("""
+        **Methodology:** Companies are ranked from
+        highest to lowest using the selected metric.
+        The benchmark is the unweighted arithmetic
+        average of the five companies.
+
+        These companies are a selected comparison
+        group, not necessarily direct industry peers.
+        Fiscal year-end dates may differ.
+
+        Source: SEC EDGAR Company Facts API.
+        """),
+    ])
+
+    return comparison_sql, comparison_data
+
+
 if __name__ == "__main__":
     app.run()
