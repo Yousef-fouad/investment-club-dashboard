@@ -47,7 +47,7 @@ Adding `--live` to the audit command makes two paid API requests. See [testing_r
 
 ## The person who tried it
 
-A finance professional outside OIM6301 tested the deployed dashboard. He explored the historical financial charts, changed the company selection and reviewed the financial results before recommending improvements to the interface. Identity and employment details are omitted from this public repository. The feedback supplied during development led to five improvements:
+A finance professional outside OIM6301 tested the deployed dashboard. He explored the historical financial charts, changed the company selection and reviewed the financial results before recommending improvements to the interface. Identity and employment details are omitted from this public repository. A specific question raised through the feedback was whether the financial charts could be easier to interpret with clearer colours and interactive hover details; this is a paraphrase of the documented requests, not a verbatim quotation. The feedback supplied during development led to five improvements:
 
 | Recommendation | Implementation |
 | --- | --- |
