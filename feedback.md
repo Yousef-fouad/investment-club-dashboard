@@ -44,7 +44,7 @@ The Investment Club Research Dashboard was reviewed by two testers: Antonio duri
 | Expected outcome | Consistent financial results across charts and tables, understandable interactions, and a clear AI response when requested information is missing or unsupported. |
 | Actual result | Sabah examined the financial charts and metrics across company selections and tested the AI assistant with missing or unavailable information. This led to his recommendation for clearer handling of null and unsupported requests. |
 | Questions asked | How could the charts communicate their financial figures more clearly, and how should the AI communicate when the requested information is not available? |
-| Suggestions (paraphrased) | Improve colour distinction and hover details, keep tables aligned with filter selections, improve smaller-screen layout, and handle null or unsupported AI queries with clearer explanations. |
+| Suggestions | Improve colour distinction and hover details, keep tables aligned with filter selections, improve smaller-screen layout, and handle null or unsupported AI queries with clearer explanations. |
 | What I changed | Added distinct financial-metric colours and richer hover information, aligned data tables with active filters, improved responsive layout, and added clearer AI validation and error messages for unsupported companies, years and unavailable forecasts. |
 | What I learned | Financial information needs to remain consistent across the dashboard, while the AI must communicate its limits clearly instead of providing misleading or unsupported results. |
 
