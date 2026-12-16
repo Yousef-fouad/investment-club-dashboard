@@ -1,6 +1,6 @@
 # Feedback from product testing
 
-This file documents two separate rounds of testing of the Investment Club Research Dashboard: an in-class, professor-approved peer test with Antonio and an independent external test with Sabah Al Sabah. Feedback is paraphrased where exact wording was not recorded.
+The Investment Club Research Dashboard was reviewed by two testers: Antonio during a professor-approved in-class exercise, and Sheikh Sabah Al Sabah independently outside the course. Both tested the version before the interface improvements. The reviews and their resulting changes are recorded separately below.
 
 ## Product tested
 
@@ -8,51 +8,58 @@ This file documents two separate rounds of testing of the Investment Club Resear
 
 **Link:** https://investment-club-dashboard.onrender.com/
 
-**Purpose:** Explore SEC-based historical annual revenue, net income and net profit margins for Apple, Microsoft, Alphabet, Amazon and NVIDIA, with company/year filters and a natural-language AI research assistant.
+**Purpose:** Explore SEC-based historical revenue, net income and net profit margins for Apple, Microsoft, Alphabet, Amazon and NVIDIA using company/year filters, interactive charts and a natural-language AI research assistant.
 
 ## In-class group testing — Antonio
 
-**Tester:** Antonio, classmate in OIM6301.
+**Tester:** Antonio, OIM6301 classmate.
 
-**Testing context:** Antonio tested the dashboard in class with the professor's approval, during the same period as Sabah Al Sabah's separate external test. Antonio reviewed the interface before the subsequent improvements.
+**Setting:** In class, with the professor's approval; before the dashboard's UI improvements.
 
-| What the professor asked to record | Antonio's feedback and results |
+| Testing item | Antonio's test and feedback |
 | --- | --- |
-| Input or action tested | Antonio explored the company selection and financial listings to see whether he could find the companies and their reported information. The precise selections were not captured. |
-| Expected outcome | The dashboard would make the covered companies easy to locate and display their associated financial information. |
-| Actual outcome | The dashboard displayed the companies and their financial listings as expected. No specific error was reported in this review. |
-| Questions asked | Antonio asked why I chose the dashboard's layout and raised questions about how the arrangement and navigation affected usability. |
-| “I would want…” suggestions | His suggestions, paraphrased rather than quoted, were to introduce more colour, make the interface more interactive and improve the ease of navigating and using the website. |
-| Response and improvements | I refined the presentation using clearer colour distinctions, more interactive chart elements and a more usable layout. His feedback helped me focus on how quickly visitors could understand and navigate the dashboard, not only whether the financial data appeared correctly. |
+| Input and actions tested | Selected a company, used the dashboard's browsing/navigation features, examined its company listings and financial information, and tested the AI assistant. |
+| Expected outcome | Find the selected company's listing and financial data, navigate the interface easily, and use the AI feature to look up information. |
+| Actual result | The dashboard displayed the selected company and associated financial information. Antonio was able to explore the interface and test the AI feature. No specific AI response text or error was recorded. |
+| Questions asked | Why was this layout chosen? How could the arrangement and navigation make the website easier to use? |
+| Suggestions (paraphrased) | Add more colour, improve the look and layout, make the dashboard more interactive, and make navigation and usability more intuitive. |
+| What I changed | Improved the visual hierarchy, colour differentiation, interactive chart behaviour and responsive arrangement of dashboard elements. |
+| What I learned | A working financial dashboard also needs a clear interface. Antonio emphasized usability, interaction and making information easy to find. |
 
-**Takeaway:** Antonio was particularly interested in interface design, ease of use and interaction. His review helped guide the visual and usability improvements implemented after the initial tests. The test actions and suggestions above are a summary of the session rather than a transcript of exact typed inputs or quotes.
+**Reflection:** Antonio's feedback focused mainly on user interface design and the experience of navigating the website. The design changes were made after his test. His comments are summarized rather than represented as exact quotations.
 
-## Independent external tester — Sabah Al Sabah
+## Independent external testing — Sheikh Sabah Al Sabah
 
-**Tester:** Sheikh Sabah Al Sabah, independent external tester (outside OIM6301).
+**Tester:** Sheikh Sabah Al Sabah, independent external tester outside OIM6301.
 
 **Position:** Assistant Director of the Financial Affairs Department, Amiri Diwan of Kuwait.
 
 **Background:** Studied Finance at Gulf University for Science and Technology (GUST), Kuwait, and passed Level II of the CFA Programme.
 
-**Testing context:** Sabah independently tested the deployed dashboard and assessed its financial presentation, functionality and ease of use. His external review is separate from Antonio's professor-approved in-class test.
+**Setting:** Independently tested the deployed dashboard before the improvements, during the same testing period as Antonio's in-class review.
 
-Sabah explored historical financial charts, changed the selected company and reviewed the financial figures. His recommendations informed these changes:
-
-| Documented feedback theme (paraphrased) | Change made |
+| Testing item | Sabah's test and feedback |
 | --- | --- |
-| More colour and clearer visual distinction | Blue revenue, teal net income and purple margin charts; selected company green and peers grey. |
-| Richer interactive hover information | Tooltips with company, year, metric and formatted amount; visual hover emphasis. |
-| Better coordination of data tables | Tables now follow the same company, fiscal-year and metric filters, including an updating state. |
-| Improved smaller-screen experience | Adjusted layout and responsive chart/table display. |
-| Clearer AI error explanations | Unsupported companies and years are explained, and forecast requests are rejected as unavailable. |
+| Input and actions tested | Selected companies, explored specific financial metrics and historical charts, changed dashboard filters, and tested the AI assistant, including how it handles null or unavailable information. |
+| Expected outcome | Consistent financial results across charts and tables, understandable interactions, and a clear AI response when requested information is missing or unsupported. |
+| Actual result | Sabah explored the selected companies, financial figures and charts, and tested AI responses to missing or unsupported information. The exact AI prompts and responses were not retained. |
+| Questions asked | How could the charts communicate their financial figures more clearly, and how should the AI communicate when the requested information is not available? |
+| Suggestions (paraphrased) | Improve colour distinction and hover details, keep tables aligned with filter selections, improve smaller-screen layout, and handle null or unsupported AI queries with clearer explanations. |
+| What I changed | Added distinct financial-metric colours and richer hover information, aligned data tables with active filters, improved responsive layout, and added clearer AI validation and error messages for unsupported companies, years and unavailable forecasts. |
+| What I learned | Financial information needs to remain consistent across the dashboard, while the AI must communicate its limits clearly instead of providing misleading or unsupported results. |
 
-The README paraphrases a question from Sabah about whether clearer colours and hover interactions would make charts easier to interpret. The original exact wording is **not available**, so it is not placed in quotation marks.
+### Improvements traced to the testing feedback
 
-### Testing record
+| Feedback area | Implemented response |
+| --- | --- |
+| Visual clarity | Revenue charts use blue, net income teal and net profit margins purple; comparison views distinguish the selected company from the others. |
+| Interaction | Hover tooltips show company, year, metric and formatted values, with visual emphasis on hovered marks. |
+| Table consistency | Financial tables follow the company, fiscal-year and metric filters, with an updating state when results refresh. |
+| Usability | Responsive filter and table layout makes the dashboard easier to navigate at smaller widths. |
+| AI null and unsupported requests | Validation and user-facing messages clarify unsupported companies or years and explain that forecasting is unavailable, rather than treating unsupported output as a valid financial answer. |
 
-The five feedback themes and resulting improvements are documented. Exact inputs and verbatim quotations were not retained, so the descriptions above summarize the feedback without presenting invented quotes or results.
+**Reflection:** The two testers emphasized different aspects of the same product. Antonio focused on interface usability and interactivity; Sabah assessed the financial presentation, data consistency and AI handling of missing or unsupported information. Their feedback informed the subsequent improvements. The descriptions here report the activities and observations confirmed by the testers; they do not invent specific stock selections, AI prompts or verbatim quotes.
 
 ## Reference
 
-See the repository's [README](README.md) — *The person who tried it* — for the previously documented feedback and corresponding interface changes.
+The [README](README.md) describes the deployed product, the independent external tester and the improvements made after testing.
