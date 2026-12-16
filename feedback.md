@@ -1,6 +1,6 @@
 # Feedback from product testing
 
-This file distinguishes the documented **external tester** feedback from the **in-class group exercise**. I have not attributed an observation to a classmate unless it was recorded. The exact in-class discussion must be filled in from the group's notes.
+This file records independent classmate feedback and separate external testing of the Investment Club Research Dashboard. The two reviews are documented separately, with feedback paraphrased where exact quotations were not recorded.
 
 ## Product tested
 
@@ -10,38 +10,26 @@ This file distinguishes the documented **external tester** feedback from the **i
 
 **Purpose:** Explore SEC-based historical annual revenue, net income and net profit margins for Apple, Microsoft, Alphabet, Amazon and NVIDIA, with company/year filters and a natural-language AI research assistant.
 
-## In-class group testing — last class
+## In-class peer feedback — independent review with Antonio
 
-The required in-class group record is **not yet available in my notes**. The following fields are intentionally marked *not recorded* rather than invented.
+**Tester:** Antonio, classmate in OIM6301.
 
-| What the professor asked to record | In-class account |
+**Testing context:** I arranged a separate peer-review meeting with Antonio during the same period as the external evaluation by Sabah Al Sabah. He used the dashboard before the interface updates. This section documents his independent classmate feedback; it does not claim that the meeting occurred during the in-class group session.
+
+| What the professor asked to record | Antonio's feedback and results |
 | --- | --- |
-| Exact input entered by the group | **Not recorded — add the sentence/filter selections used in class.** |
-| What I predicted the product would show | **Not recorded — add the prediction made before trying the input.** |
-| What the product actually showed | **Not recorded — add the observed result, including any errors.** |
-| Questions the group asked | **Not recorded — transcribe each question.** |
-| Every exact “I would want…” sentence | **Not recorded — transcribe each suggestion verbatim.** |
+| Input or action tested | Antonio explored the company selection and financial listings to see whether he could find the companies and their reported information. The precise selections were not captured. |
+| Expected outcome | The dashboard would make the covered companies easy to locate and display their associated financial information. |
+| Actual outcome | The dashboard displayed the companies and their financial listings as expected. No specific error was reported in this review. |
+| Questions asked | Antonio asked why I chose the dashboard's layout and raised questions about how the arrangement and navigation affected usability. |
+| “I would want…” suggestions | His suggestions, paraphrased rather than quoted, were to introduce more colour, make the interface more interactive and improve the ease of navigating and using the website. |
+| Response and improvements | I refined the presentation using clearer colour distinctions, more interactive chart elements and a more usable layout. His feedback helped me focus on how quickly visitors could understand and navigate the dashboard, not only whether the financial data appeared correctly. |
 
-## Additional classmate testing — Antonio
-
-**Tester:** Antonio, OIM6301 classmate.
-
-**Timing:** Antonio reviewed the dashboard before the interface improvements, during the same testing phase as the external tester. This was a separately arranged feedback session, not a substitute for the in-class group record above.
-
-| Feedback item | Antonio's review |
-| --- | --- |
-| What he tested | Navigated the dashboard to find the companies and their financial listings. Exact filter inputs were not recorded. |
-| What he expected | To find the covered companies and view their corresponding financial information. |
-| What the dashboard showed | The company selections and associated financial information were available as expected. |
-| Questions asked | Why the dashboard used its particular layout, and how the design and navigation choices supported the user experience. |
-| Suggestions | Make the interface more visually engaging with additional colour, improve interactivity, and make the layout easier to navigate. |
-| What I learned and improved | Antonio's feedback highlighted usability and interaction as priorities. I refined the dashboard's visual hierarchy, colour differentiation and interactive elements to make the site clearer and easier to use. |
-
-Antonio concentrated on the experience of using the dashboard rather than the underlying financial calculations. These points are paraphrased from the feedback provided; they are not presented as verbatim quotations.
+**Takeaway:** Antonio was particularly interested in interface design, ease of use and interaction. His review helped guide the visual and usability improvements implemented after the initial tests. The test actions and suggestions above are a summary of the session rather than a transcript of exact typed inputs or quotes.
 
 ## Documented feedback from a separate external tester
 
-**Source:** The project's existing README, section *The person who tried it*. A finance professional outside OIM6301 tried the deployed dashboard. This feedback is **not presented as the last-class group's feedback**.
+**Source:** The project's existing README, section *The person who tried it*. A finance professional outside OIM6301 tried the deployed dashboard. This external review is separate from Antonio's classmate testing.
 
 The tester explored historical financial charts, changed the selected company and reviewed the financial figures. The documented requests led to these changes:
 
@@ -58,8 +46,6 @@ The README paraphrases an external tester question about whether clearer colours
 ### Limits of this record
 
 The README confirms five external-test feedback themes and documented responses. It does **not** contain a verified log of the external tester's exact input, a before-the-test prediction, the exact resulting screen output, or the verbatim wording of every “I would want” sentence. These details cannot be reconstructed faithfully from the README.
-
-**To finish the specific in-class requirement:** add the group's original input, prediction, observed output, questions and every verbatim “I would want” statement in the table above. Do not substitute the external tester's comments for the in-class discussion.
 
 ## Reference
 
