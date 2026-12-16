@@ -47,17 +47,25 @@ Adding `--live` to the audit command makes two paid API requests. See [testing_r
 
 ## The person who tried it
 
-A finance professional outside OIM6301 tested the deployed dashboard. He explored the historical financial charts, changed the company selection and reviewed the financial results before recommending improvements to the interface. Identity and employment details are omitted from this public repository. A specific question raised through the feedback was whether the financial charts could be easier to interpret with clearer colours and interactive hover details; this is a paraphrase of the documented requests, not a verbatim quotation. The feedback supplied during development led to five improvements:
+**Independent external tester:** Sheikh Sabah Al Sabah
 
-| Recommendation | Implementation |
+**Position:** Assistant Director of the Financial Affairs Department, Amiri Diwan of Kuwait.
+
+**Education and qualification:** Studied Finance at Gulf University for Science and Technology (GUST), Kuwait, and passed Level II of the CFA Programme.
+
+Sabah was selected as an independent tester because his finance background was relevant to reviewing the dashboard's financial presentation, functionality and usability. He tested the deployed dashboard, explored historical financial charts, changed the selected company and reviewed the displayed financial results. His feedback focused on making the information easier to interpret and the website easier to use. A question he raised concerned whether clearer colours and interactive hover details would improve chart readability (paraphrased, not a verbatim quote).
+
+| Sabah's feedback | Improvement implemented |
 | --- | --- |
-| More colour | Blue revenue, teal net income and purple margin charts, with matching KPI accents; selected comparison company green and peers grey. |
-| Interactive hover options | Company, fiscal year, metric and formatted values in tooltips; larger hovered points and outlined hovered bars. |
-| Table synchronisation | Shared company/year/metric context for all three tables, plus an updating message while dependent output refreshes. |
-| Mobile responsiveness | Filters stack below 700 pixels; start/end years stay visible; wide tables scroll within their containers. |
-| Clearer AI rejections | Unsupported company/year explanations list the supported scope; future-year requests explain that forecasts are unavailable. |
+| More engaging colours and visual distinction | Blue revenue, teal net income and purple margin charts, with matching KPI accents; selected comparison company green and peers grey. |
+| More informative chart interactions | Tooltips with company, fiscal year, metric and formatted values; larger hovered points and outlined hovered bars. |
+| Better synchronisation of filters and tables | Shared company/year/metric context across tables, plus an updating message while dependent output refreshes. |
+| More responsive layout | Filters stack below 700 pixels; year controls remain visible; wide tables scroll within containers. |
+| Clearer guidance for unsupported AI questions | Responses explain supported companies and years, and clarify that forecasts are unavailable. |
 
-Financial calculations, SQL and independent verification are preserved. Developer tests are separate from external feedback; no external retest is claimed.
+**Separate in-class test:** Antonio, an OIM6301 classmate, tested the dashboard in class with the professor's approval. His feedback emphasized visual design, interactivity and ease of navigation, which also informed the interface improvements. Antonio's observations and Sabah's external review are recorded separately in [feedback.md](feedback.md).
+
+Financial calculations, SQL and independent verification are preserved. Developer tests are separate from tester feedback; no external retest is claimed.
 
 ## How I know these numbers are right
 
