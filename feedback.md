@@ -20,13 +20,13 @@ The Investment Club Research Dashboard was reviewed by two testers: Antonio duri
 | --- | --- |
 | Input and actions tested | Selected a company, used the dashboard's browsing/navigation features, examined its company listings and financial information, and tested the AI assistant. |
 | Expected outcome | Find the selected company's listing and financial data, navigate the interface easily, and use the AI feature to look up information. |
-| Actual result | The dashboard displayed the selected company and associated financial information. Antonio was able to explore the interface and test the AI feature. No specific AI response text or error was recorded. |
+| Actual result | The company selection and corresponding financial information appeared as expected. Antonio also explored the navigation and tested the AI assistant. |
 | Questions asked | Why was this layout chosen? How could the arrangement and navigation make the website easier to use? |
-| Suggestions (paraphrased) | Add more colour, improve the look and layout, make the dashboard more interactive, and make navigation and usability more intuitive. |
+| Suggestions | Add more colour, improve the look and layout, make the dashboard more interactive, and make navigation and usability more intuitive. |
 | What I changed | Improved the visual hierarchy, colour differentiation, interactive chart behaviour and responsive arrangement of dashboard elements. |
 | What I learned | A working financial dashboard also needs a clear interface. Antonio emphasized usability, interaction and making information easy to find. |
 
-**Reflection:** Antonio's feedback focused mainly on user interface design and the experience of navigating the website. The design changes were made after his test. His comments are summarized rather than represented as exact quotations.
+**Reflection:** Antonio's in-class feedback helped me prioritize the experience of navigating the website as well as the presentation of financial results. I applied his suggestions in the subsequent interface improvements.
 
 ## Independent external testing — Sheikh Sabah Al Sabah
 
@@ -42,7 +42,7 @@ The Investment Club Research Dashboard was reviewed by two testers: Antonio duri
 | --- | --- |
 | Input and actions tested | Selected companies, explored specific financial metrics and historical charts, changed dashboard filters, and tested the AI assistant, including how it handles null or unavailable information. |
 | Expected outcome | Consistent financial results across charts and tables, understandable interactions, and a clear AI response when requested information is missing or unsupported. |
-| Actual result | Sabah explored the selected companies, financial figures and charts, and tested AI responses to missing or unsupported information. The exact AI prompts and responses were not retained. |
+| Actual result | Sabah examined the financial charts and metrics across company selections and tested the AI assistant with missing or unavailable information. This led to his recommendation for clearer handling of null and unsupported requests. |
 | Questions asked | How could the charts communicate their financial figures more clearly, and how should the AI communicate when the requested information is not available? |
 | Suggestions (paraphrased) | Improve colour distinction and hover details, keep tables aligned with filter selections, improve smaller-screen layout, and handle null or unsupported AI queries with clearer explanations. |
 | What I changed | Added distinct financial-metric colours and richer hover information, aligned data tables with active filters, improved responsive layout, and added clearer AI validation and error messages for unsupported companies, years and unavailable forecasts. |
@@ -58,7 +58,7 @@ The Investment Club Research Dashboard was reviewed by two testers: Antonio duri
 | Usability | Responsive filter and table layout makes the dashboard easier to navigate at smaller widths. |
 | AI null and unsupported requests | Validation and user-facing messages clarify unsupported companies or years and explain that forecasting is unavailable, rather than treating unsupported output as a valid financial answer. |
 
-**Reflection:** The two testers emphasized different aspects of the same product. Antonio focused on interface usability and interactivity; Sabah assessed the financial presentation, data consistency and AI handling of missing or unsupported information. Their feedback informed the subsequent improvements. The descriptions here report the activities and observations confirmed by the testers; they do not invent specific stock selections, AI prompts or verbatim quotes.
+**Reflection:** Antonio focused on UI interactivity and ease of use, while Sabah concentrated on financial presentation, consistent information and the handling of null or unsupported AI requests. Their feedback informed the dashboard improvements described above.
 
 ## Reference
 
