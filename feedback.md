@@ -22,6 +22,23 @@ The required in-class group record is **not yet available in my notes**. The fol
 | Questions the group asked | **Not recorded — transcribe each question.** |
 | Every exact “I would want…” sentence | **Not recorded — transcribe each suggestion verbatim.** |
 
+## Additional classmate testing — Antonio
+
+**Tester:** Antonio, OIM6301 classmate.
+
+**Timing:** Antonio reviewed the dashboard before the interface improvements, during the same testing phase as the external tester. This was a separately arranged feedback session, not a substitute for the in-class group record above.
+
+| Feedback item | Antonio's review |
+| --- | --- |
+| What he tested | Navigated the dashboard to find the companies and their financial listings. Exact filter inputs were not recorded. |
+| What he expected | To find the covered companies and view their corresponding financial information. |
+| What the dashboard showed | The company selections and associated financial information were available as expected. |
+| Questions asked | Why the dashboard used its particular layout, and how the design and navigation choices supported the user experience. |
+| Suggestions | Make the interface more visually engaging with additional colour, improve interactivity, and make the layout easier to navigate. |
+| What I learned and improved | Antonio's feedback highlighted usability and interaction as priorities. I refined the dashboard's visual hierarchy, colour differentiation and interactive elements to make the site clearer and easier to use. |
+
+Antonio concentrated on the experience of using the dashboard rather than the underlying financial calculations. These points are paraphrased from the feedback provided; they are not presented as verbatim quotations.
+
 ## Documented feedback from a separate external tester
 
 **Source:** The project's existing README, section *The person who tried it*. A finance professional outside OIM6301 tried the deployed dashboard. This feedback is **not presented as the last-class group's feedback**.
