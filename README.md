@@ -53,19 +53,19 @@ Adding `--live` to the audit command makes two paid API requests. See [testing_r
 
 **Education and qualification:** Studied Finance at Gulf University for Science and Technology (GUST), Kuwait, and passed Level II of the CFA Programme.
 
-Sabah was selected as an independent tester because his finance background was relevant to reviewing the dashboard's financial presentation, functionality and usability. He tested the deployed dashboard, explored historical financial charts, changed the selected company and reviewed the displayed financial results. His feedback focused on making the information easier to interpret and the website easier to use. A question he raised concerned whether clearer colours and interactive hover details would improve chart readability (paraphrased, not a verbatim quote).
+Sabah independently tested the deployed dashboard. He selected companies, explored financial metrics and historical charts, changed filters and tested the AI assistant, including cases involving null or unavailable information. His feedback stressed financial clarity, consistent tables and clearer AI handling of unsupported requests.
 
 | Sabah's feedback | Improvement implemented |
 | --- | --- |
-| More engaging colours and visual distinction | Blue revenue, teal net income and purple margin charts, with matching KPI accents; selected comparison company green and peers grey. |
-| More informative chart interactions | Tooltips with company, fiscal year, metric and formatted values; larger hovered points and outlined hovered bars. |
-| Better synchronisation of filters and tables | Shared company/year/metric context across tables, plus an updating message while dependent output refreshes. |
-| More responsive layout | Filters stack below 700 pixels; year controls remain visible; wide tables scroll within containers. |
-| Clearer guidance for unsupported AI questions | Responses explain supported companies and years, and clarify that forecasts are unavailable. |
+| More colour and clearer financial metric distinctions | Blue revenue, teal net income and purple margin charts, with matching KPI accents; selected company green and peers grey. |
+| More informative chart interactions | Company, fiscal year, metric and formatted values in tooltips; clearer hover emphasis. |
+| Better table synchronisation | Shared company/year/metric context and an updating state during filter changes. |
+| More usable layout on smaller screens | Stacked filters below 700 pixels, visible year controls and scrollable tables. |
+| Clearer treatment of null or unsupported AI requests | Validated AI inputs and explicit messages for unsupported companies, unavailable years and forecasts that the dashboard does not provide. |
 
-**Separate in-class test:** Antonio, an OIM6301 classmate, tested the dashboard in class with the professor's approval. His feedback emphasized visual design, interactivity and ease of navigation, which also informed the interface improvements. Antonio's observations and Sabah's external review are recorded separately in [feedback.md](feedback.md).
+**Professor-approved in-class tester:** Antonio, an OIM6301 classmate, selected a company, browsed its listings and financial information, and tried the AI assistant. His main questions concerned the layout, interactivity and ease of navigation. His suggestions led to improvements in colour, interface hierarchy, interaction and usability.
 
-Financial calculations, SQL and independent verification are preserved. Developer tests are separate from tester feedback; no external retest is claimed.
+Both tests took place before the improvements and are documented separately in [feedback.md](feedback.md). The exact company selections and AI prompt text were not recorded, so they are not invented here. Financial calculations, SQL and independent verification remain preserved. No subsequent tester retest is claimed.
 
 ## How I know these numbers are right
 
