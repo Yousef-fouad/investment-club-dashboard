@@ -65,7 +65,7 @@ Sabah independently tested the deployed dashboard. He selected companies, explor
 
 **Professor-approved in-class tester:** Antonio, an OIM6301 classmate, selected a company, browsed its listings and financial information, and tried the AI assistant. His main questions concerned the layout, interactivity and ease of navigation. His suggestions led to improvements in colour, interface hierarchy, interaction and usability.
 
-Both tests took place before the improvements and are documented separately in [feedback.md](feedback.md). The exact company selections and AI prompt text were not recorded, so they are not invented here. Financial calculations, SQL and independent verification remain preserved. No subsequent tester retest is claimed.
+Both testing sessions preceded the interface improvements, and each tester's feedback and the resulting changes are documented separately in [feedback.md](feedback.md). The financial calculations, SQL and independent verification remain unchanged.
 
 ## How I know these numbers are right
 
