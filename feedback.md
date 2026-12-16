@@ -27,9 +27,11 @@ This file records independent classmate feedback and separate external testing o
 
 **Takeaway:** Antonio was particularly interested in interface design, ease of use and interaction. His review helped guide the visual and usability improvements implemented after the initial tests. The test actions and suggestions above are a summary of the session rather than a transcript of exact typed inputs or quotes.
 
-## Documented feedback from a separate external tester
+## Independent external tester — Sabah Al Sabah
 
-**Source:** The project's existing README, section *The person who tried it*. A finance professional outside OIM6301 tried the deployed dashboard. This external review is separate from Antonio's classmate testing.
+**Tester:** Sabah Al Sabah, independent external tester (outside OIM6301).
+
+**Source:** The project's existing README, section *The person who tried it*. Sabah tested the deployed dashboard independently. His feedback is recorded separately from Antonio's classmate testing.
 
 The tester explored historical financial charts, changed the selected company and reviewed the financial figures. The documented requests led to these changes:
 
@@ -41,11 +43,11 @@ The tester explored historical financial charts, changed the selected company an
 | Improved smaller-screen experience | Adjusted layout and responsive chart/table display. |
 | Clearer AI error explanations | Unsupported companies and years are explained, and forecast requests are rejected as unavailable. |
 
-The README paraphrases an external tester question about whether clearer colours and hover interactions would make charts easier to interpret. The original exact wording is **not available**, so it is not placed in quotation marks.
+The README paraphrases a question from Sabah about whether clearer colours and hover interactions would make charts easier to interpret. The original exact wording is **not available**, so it is not placed in quotation marks.
 
 ### Limits of this record
 
-The README confirms five external-test feedback themes and documented responses. It does **not** contain a verified log of the external tester's exact input, a before-the-test prediction, the exact resulting screen output, or the verbatim wording of every “I would want” sentence. These details cannot be reconstructed faithfully from the README.
+The README documents five themes from Sabah's external review and documented responses. It does **not** contain a verified log of the external tester's exact input, a before-the-test prediction, the exact resulting screen output, or the verbatim wording of every “I would want” sentence. These details cannot be reconstructed faithfully from the README.
 
 ## Reference
 
