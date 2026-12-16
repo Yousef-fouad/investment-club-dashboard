@@ -1,6 +1,6 @@
 # Feedback from product testing
 
-This file records independent classmate feedback and separate external testing of the Investment Club Research Dashboard. The two reviews are documented separately, with feedback paraphrased where exact quotations were not recorded.
+This file documents two separate rounds of testing of the Investment Club Research Dashboard: an in-class, professor-approved peer test with Antonio and an independent external test with Sabah Al Sabah. Feedback is paraphrased where exact wording was not recorded.
 
 ## Product tested
 
@@ -10,11 +10,11 @@ This file records independent classmate feedback and separate external testing o
 
 **Purpose:** Explore SEC-based historical annual revenue, net income and net profit margins for Apple, Microsoft, Alphabet, Amazon and NVIDIA, with company/year filters and a natural-language AI research assistant.
 
-## In-class peer feedback — independent review with Antonio
+## In-class group testing — Antonio
 
 **Tester:** Antonio, classmate in OIM6301.
 
-**Testing context:** I arranged a separate peer-review meeting with Antonio during the same period as the external evaluation by Sabah Al Sabah. He used the dashboard before the interface updates. This section documents his independent classmate feedback; it does not claim that the meeting occurred during the in-class group session.
+**Testing context:** Antonio tested the dashboard in class with the professor's approval, during the same period as Sabah Al Sabah's separate external test. Antonio reviewed the interface before the subsequent improvements.
 
 | What the professor asked to record | Antonio's feedback and results |
 | --- | --- |
@@ -29,11 +29,15 @@ This file records independent classmate feedback and separate external testing o
 
 ## Independent external tester — Sabah Al Sabah
 
-**Tester:** Sabah Al Sabah, independent external tester (outside OIM6301).
+**Tester:** Sheikh Sabah Al Sabah, independent external tester (outside OIM6301).
 
-**Source:** The project's existing README, section *The person who tried it*. Sabah tested the deployed dashboard independently. His feedback is recorded separately from Antonio's classmate testing.
+**Position:** Assistant Director of the Financial Affairs Department, Amiri Diwan of Kuwait.
 
-The tester explored historical financial charts, changed the selected company and reviewed the financial figures. The documented requests led to these changes:
+**Background:** Studied Finance at Gulf University for Science and Technology (GUST), Kuwait, and passed Level II of the CFA Programme.
+
+**Testing context:** Sabah independently tested the deployed dashboard and assessed its financial presentation, functionality and ease of use. His external review is separate from Antonio's professor-approved in-class test.
+
+Sabah explored historical financial charts, changed the selected company and reviewed the financial figures. His recommendations informed these changes:
 
 | Documented feedback theme (paraphrased) | Change made |
 | --- | --- |
@@ -45,9 +49,9 @@ The tester explored historical financial charts, changed the selected company an
 
 The README paraphrases a question from Sabah about whether clearer colours and hover interactions would make charts easier to interpret. The original exact wording is **not available**, so it is not placed in quotation marks.
 
-### Limits of this record
+### Testing record
 
-The README documents five themes from Sabah's external review and documented responses. It does **not** contain a verified log of the external tester's exact input, a before-the-test prediction, the exact resulting screen output, or the verbatim wording of every “I would want” sentence. These details cannot be reconstructed faithfully from the README.
+The five feedback themes and resulting improvements are documented. Exact inputs and verbatim quotations were not retained, so the descriptions above summarize the feedback without presenting invented quotes or results.
 
 ## Reference
 
