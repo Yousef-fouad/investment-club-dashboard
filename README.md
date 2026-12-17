@@ -22,7 +22,7 @@ Open the public dashboard, select a company, fiscal-year range and metric, or su
 
 **Product:** [Open the live dashboard on Render](https://investment-club-dashboard.onrender.com/)
 
-**Walkthrough video:** [Watch the recording (Google Drive)](https://drive.google.com/file/d/1mZzlc7LFaN6D1d2ka-8J34YsTxUyl7tA/view?usp=sharing)
+**Walkthrough video:** [Watch the recording (Google Drive)](https://drive.google.com/file/d/1Qq0CoJMCO5hhqPjm1Jezjt_lVps97yDK/view?usp=sharing)
 
 Run locally from this repository's root:
 
